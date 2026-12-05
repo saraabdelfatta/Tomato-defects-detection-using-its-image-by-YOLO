@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Tomato Freshness and Defect Detection using YOLO11.">
+  <meta name="author" content="Sara Ali and Abdelrahman Bayoumy">
+
+  <title>Tomato Freshness and Defect Detection</title>
+
+  <!-- Bootstrap core CSS -->
+  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark static-top">
+    <div class="container">
+      <a class="navbar-brand" href="../home.html">Practical Machine Deep Learning</a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarResponsive">
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item active">
+            <a class="nav-link" href="../home.html">Home
+              <span class="sr-only">(current)</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="../about.html">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="../contact.html">Contact</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12 text-center">
+        <h1 class="mt-5">Tomato Freshness and Defect Detection</h1>
+        <ul class="list-unstyled">
+          <li>Sara Ali - 900204902</li>
+          <li>Abdelrahman Bayoumy - 900223218</li>
+        </ul>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Problem Statement</h2>
+        <p>
+          This project investigates how computer vision can classify tomato images as Fresh or
+          Defect to support quality inspection. It also explores conveyor-like scenes, where
+          differences in lighting, background, and tomato size make classification more difficult.
+          The work is an offline research prototype, not a deployed live conveyor sorter.
+        </p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Dataset</h2>
+
+        <p>
+          The prepared dataset contains 1,986 close-up images: 1,389 training, 297 validation,
+          and 300 test images. The original Rotten class is referred to as Defect in the project.
+          The training split has 944 Fresh and 445 Defect images. Synthetic scenes are added to
+          training only; the original validation and test images are kept separate. The image
+          below shows several original examples with their actual labels and model predictions.
+        </p>
+
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/dataset-contact-sheet.jpg" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Input/Output Examples</h2>
+
+        <p>
+          The extended pipeline detects tomatoes in a frame, crops each detection, and classifies
+          each crop as Fresh or Defect. Correct predictions are shown in green; incorrect
+          classifications or false detections are shown in red.
+        </p>
+
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/belt-examples.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">State of the art</h2>
+
+        <p>
+          The project uses a pretrained YOLO11n-cls model as its baseline. We did not run a
+          like-for-like benchmark against other published tomato-sorting systems. On our original
+          test split, the baseline reached 96.67% accuracy and 95.83% Defect recall; comparisons
+          shown here are between our own project experiments.
+        </p>
+
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/recall-comparison.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Orignial Model from Literature</h2>
+
+        <p>
+          The baseline is Ultralytics YOLO11n-cls initialized with pretrained weights and
+          fine-tuned to classify tomato images into Fresh and Defect. As an image classifier,
+          it does not locate individual tomatoes in a full conveyor frame. On the original test
+          split, it achieved 96.67% accuracy, 95.83% Defect recall, and 97.06% Fresh recall.
+        </p>
+
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/domain-gap.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Proposed Updates</h2>
+
+        <p>
+          The project extends the classifier with synthetic conveyor scenes and a
+          detect-crop-classify pipeline.
+        </p>
+
+        <h5 class="mt-5">Update #1: Synthetic scene scaling</h5>
+        <p>
+          Sara's contribution builds synthetic conveyor scenes from training-split tomato crops
+          and evaluates classifiers trained with 0, 100, 500, or 1,000 additional scenes. Across
+          three seeds, mean belt Defect recall increased from 17.2% with no synthetic scenes to
+          33.3% with 500 scenes. The 1,000-scene mean was 32.2%; variation across seeds is
+          substantial.
+        </p>
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/synthetic-scaling.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+
+        <h5 class="mt-5">Update #2: Detect, crop, and classify</h5>
+        <p>
+          The Milestone 3 pipeline uses a YOLO11n detector to locate tomatoes, crops each
+          detection, and passes it to a classifier. A jointly fine-tuned classifier combines
+          belt crops with original training photos to address the visual difference between
+          close-up photos and conveyor scenes. The image below shows a belt-test frame with
+          detected tomatoes and Fresh/Defect predictions.
+        </p>
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/belt-scene.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Results</h2>
+
+        <p>
+          On the original test photos, the five-model ensemble at its validation-selected
+          threshold reached 99.0% accuracy and 97.9% Defect recall. On the internally generated
+          belt test (100 frames, 708 tomatoes), the joint fine-tuned pipeline reached 98.8%
+          Defect recall with 26 false alarms. On Sara's independent belt test, the jointly
+          fine-tuned classifier reached 91.8% Defect-group recall and produced 60 false alarms
+          among 744 Fresh groups when evaluated on ground-truth boxes. The detector was trained
+          on individual-tomato boxes, while this test labels tomato groups, so its detector
+          metrics are not a like-for-like comparison.
+        </p>
+
+        <br/> <!-- Empty Line before the image -->
+        <div class="img-container" align="center"> <!-- Block parent element -->
+          <img src="resources/images/belt-metrics.png" class="img-fluid text-center">
+        </div>
+        <br/> <!-- Empty Line after the image -->
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Technical report</h2>
+
+        <p>
+          The project uses Python, PyTorch, and the Ultralytics framework. Key experiment details:
+        </p>
+
+        <ul>
+          <li>Baseline: YOLO11n-cls, 224-pixel input, batch size 32, up to 30 epochs, patience 10, seed 42.</li>
+          <li>Synthetic scaling: 0, 100, 500, and 1,000 scenes, evaluated across three seeds.</li>
+          <li>Milestone 3 detector: YOLO11n, 640-pixel input, up to 50 epochs, trained on a Mac with MPS.</li>
+          <li>The baseline hardware details were not recorded; results are from offline experiments, not a deployed system.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Conclusion</h2>
+
+        <p>
+          Synthetic scenes and belt-focused fine-tuning improved Defect recognition in the
+          tested conveyor-style images, while the original-photo baseline struggled with the
+          darker belt background. The independent belt test also exposed a label-format mismatch,
+          and synthetic scenes are not a substitute for real conveyor footage. Future work should
+          use target-matched annotations, collect representative conveyor images, and report
+          results across more runs.
+        </p>
+
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">References</h2>
+
+        <p>
+          Dataset and model documentation, plus the project repository:
+        </p>
+
+        <ol>
+          <li><a href="https://www.kaggle.com/datasets/sujaykapadnis/tomato-maturity-detection-and-quality-grading">Tomato Maturity Detection and Quality Grading dataset</a></li>
+          <li><a href="https://docs.ultralytics.com/models/yolo11/">Ultralytics YOLO11 documentation</a></li>
+          <li><a href="https://github.com/saraabdelfatta/Tomato-defects-detection-using-its-image-by-YOLO">Project source code and reports</a></li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+
+
+  <!-- Bootstrap core JavaScript -->
+  <script src="../vendor/jquery/jquery.slim.min.js"></script>
+  <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
