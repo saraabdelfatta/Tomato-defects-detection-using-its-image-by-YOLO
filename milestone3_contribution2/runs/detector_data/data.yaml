@@ -1,5 +1,0 @@
-train: /Users/abdelrahmanbaioumi/AML Project/Tomato-defects-detection-using-its-image-by-YOLO/milestone3_contribution2/runs/detector_data/train.txt
-val: /Users/abdelrahmanbaioumi/AML Project/Tomato-defects-detection-using-its-image-by-YOLO/milestone3_contribution2/runs/detector_data/val.txt
-names:
-  0: Fresh
-  1: Defect
