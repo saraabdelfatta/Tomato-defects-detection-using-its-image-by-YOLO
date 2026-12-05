@@ -11,6 +11,47 @@ The baseline uses a pretrained **Ultralytics YOLO11n-cls** image-classification 
 
 **Important:** this is currently an image-classification prototype. It does not yet detect individual tomatoes in a live conveyor-belt scene, draw bounding boxes, or perform reliable instance segmentation. Object detection and improved cropping/segmentation remain future work.
 
+## Sara's belt-test and synthetic-scaling contribution
+
+Sara's implementation adds the following end-to-end workflow:
+
+1. Build a leakage-free belt-style test set from the original test split.
+2. Export YOLO detection labels for synthetic training and validation scenes.
+3. Train YOLO11n-cls at 0, 100, 500, and 1,000 synthetic scenes with seeds 0, 1, and 2.
+4. Evaluate all 12 trained classifiers on the belt test set and the original test set.
+5. Plot the belt-test Defect recall, false-alarm rate, and original-test accuracy with mean and standard deviation across seeds.
+
+### Belt-test and scaling artifacts
+
+| Artifact | Location |
+|---|---|
+| Belt test generator | `12_build_belt_testset.py` |
+| Synthetic scene and detector exporter | `13_export_synthetic_train_scenes.py` |
+| Three-seed scaling trainer | `14_scaling_study.py` |
+| Belt-test evaluator | `15_evaluate_scaling_on_belt.py` |
+| Mean and standard-deviation plot generator | `16_plot_E_scaling.py` |
+| Shared scene/crop helpers | `tomato_scene_lib.py` |
+| Belt-test images and labels | `../datasets/belt_test/` |
+| Synthetic training scenes | `../datasets/synthetic_train_scenes/` |
+| Synthetic validation scenes | `../datasets/synthetic_val_scenes/` |
+| Detector dataset and ZIP | `../datasets/detector_data/`, `../datasets/detector_data.zip` |
+| Scaling model runs | `runs/scaling/` |
+| Per-model metrics | `results/scaling_results.csv` |
+| Final Plot E | `results/plot_E_scaling.png` |
+
+The belt test set contains 200 scenes and 912 tomato instances. It uses test-split crops only, so it has no source-crop overlap with the synthetic training set. The detector export contains 1,000 synthetic training images and 150 synthetic validation images; it is packaged for Abdelrahman's YOLO11n detector work.
+
+The completed 12-run scaling study was evaluated on 912 ground-truth belt crops. The mean belt Defect-recall results across the three seeds were:
+
+| Synthetic scenes | Mean belt Defect recall | Standard deviation |
+|---:|---:|---:|
+| 0 | 17.2% | 9.0 percentage points |
+| 100 | 29.2% | 15.2 percentage points |
+| 500 | 33.3% | 14.3 percentage points |
+| 1,000 | 32.2% | 8.4 percentage points |
+
+These results are from one belt-test set and three seeds. Run 500 achieved the highest mean belt Defect recall, while 1,000 was slightly lower with less variation. Therefore, 500 scenes is the leading candidate on this completed study, but the result should be reported with its seed spread rather than as a single guaranteed winner.
+
 ## 2. Results from the earlier synthetic-data pilot
 
 Both models were evaluated on the same original test split of 300 images.
