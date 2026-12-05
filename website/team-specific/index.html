@@ -81,7 +81,7 @@
 
         <br/> <!-- Empty Line before the image -->
         <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/dataset-contact-sheet.jpg" class="img-fluid text-center">
+          <img src="resources/images/dataset-contact-sheet.jpg" class="img-fluid text-center" alt="Tomato dataset examples with true labels and model predictions">
         </div>
         <br/> <!-- Empty Line after the image -->
       </div>
@@ -99,7 +99,7 @@
 
         <br/> <!-- Empty Line before the image -->
         <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/belt-examples.png" class="img-fluid text-center">
+          <img src="resources/images/belt-examples.png" class="img-fluid text-center" alt="Conveyor test examples with detected tomatoes and Fresh or Defect predictions">
         </div>
         <br/> <!-- Empty Line after the image -->
       </div>
@@ -111,36 +111,42 @@
         <h2 class="mt-5">State of the art</h2>
 
         <p>
-          The project uses a pretrained YOLO11n-cls model as its baseline. We did not run a
-          like-for-like benchmark against other published tomato-sorting systems. On our original
-          test split, the baseline reached 96.67% accuracy and 95.83% Defect recall; comparisons
-          shown here are between our own project experiments.
+          Khatun et al. (2023) report a MobileNetV2 benchmark of 96% accuracy and 0.91 Defect
+          recall on the tomato dataset used in this project. Our five-model ensemble reached
+          0.979 Defect recall on the original test photos, 6.9 percentage points higher. This is
+          a comparison on the same dataset, not a controlled rerun of the published model.
         </p>
-
-        <br/> <!-- Empty Line before the image -->
-        <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/recall-comparison.png" class="img-fluid text-center">
-        </div>
-        <br/> <!-- Empty Line after the image -->
       </div>
     </div>
 
     <div class="row">
       <div class="col-lg-12 text-left">
-        <h2 class="mt-5">Orignial Model from Literature</h2>
+        <h2 class="mt-5">Original Model from Literature</h2>
 
         <p>
-          The baseline is Ultralytics YOLO11n-cls initialized with pretrained weights and
-          fine-tuned to classify tomato images into Fresh and Defect. As an image classifier,
-          it does not locate individual tomatoes in a full conveyor frame. On the original test
-          split, it achieved 96.67% accuracy, 95.83% Defect recall, and 97.06% Fresh recall.
+          The literature benchmark is MobileNetV2, reported by Khatun et al. (2023) for tomato
+          freshness and defect classification. It achieved 96% accuracy and 0.91 Defect recall.
+          MobileNetV2 is an image classifier; the project uses it as the published reference
+          point, while our experiments use a YOLO11n-cls baseline and extensions.
+        </p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12 text-left">
+        <h2 class="mt-5">Project Baseline and Domain Gap</h2>
+
+        <p>
+          The project baseline is Ultralytics YOLO11n-cls, initialized with pretrained weights
+          and fine-tuned to classify tomato images as Fresh or Defect. It does not locate
+          individual tomatoes in a full conveyor frame. Its original-photo test performance was
+          96.67% accuracy, 95.83% Defect recall, and 97.06% Fresh recall. The plot isolates how
+          darker backgrounds and belt-sized tomatoes reduce baseline Defect recall.
         </p>
 
-        <br/> <!-- Empty Line before the image -->
-        <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/domain-gap.png" class="img-fluid text-center">
+        <div class="img-container" align="center">
+          <img src="resources/images/domain-gap.png" class="img-fluid text-center" alt="Baseline Defect recall as tomato backgrounds and scale become more belt-like">
         </div>
-        <br/> <!-- Empty Line after the image -->
       </div>
     </div>
 
@@ -155,17 +161,15 @@
 
         <h5 class="mt-5">Update #1: Synthetic scene scaling</h5>
         <p>
-          Sara's contribution builds synthetic conveyor scenes from training-split tomato crops
-          and evaluates classifiers trained with 0, 100, 500, or 1,000 additional scenes. Across
+          This update builds synthetic conveyor scenes from training-split tomato crops and
+          evaluates classifiers trained with 0, 100, 500, or 1,000 additional scenes. Across
           three seeds, mean belt Defect recall increased from 17.2% with no synthetic scenes to
           33.3% with 500 scenes. The 1,000-scene mean was 32.2%; variation across seeds is
           substantial.
         </p>
-        <br/> <!-- Empty Line before the image -->
-        <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/synthetic-scaling.png" class="img-fluid text-center">
+        <div class="img-container" align="center">
+          <img src="resources/images/synthetic-scaling.png" class="img-fluid text-center" alt="Defect recall, false alarm rate, and original-test accuracy by number of synthetic training scenes">
         </div>
-        <br/> <!-- Empty Line after the image -->
 
         <h5 class="mt-5">Update #2: Detect, crop, and classify</h5>
         <p>
@@ -175,11 +179,14 @@
           close-up photos and conveyor scenes. The image below shows a belt-test frame with
           detected tomatoes and Fresh/Defect predictions.
         </p>
-        <br/> <!-- Empty Line before the image -->
-        <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/belt-scene.png" class="img-fluid text-center">
+        <p>
+          For the original-photo ensemble, five classifiers are trained on different data folds.
+          Their class probabilities are averaged, and a 0.451 Defect-probability threshold,
+          selected on the validation set, determines the final label.
+        </p>
+        <div class="img-container" align="center">
+          <img src="resources/images/belt-scene.png" class="img-fluid text-center" alt="Conveyor frame with detected tomatoes and Fresh or Defect predictions">
         </div>
-        <br/> <!-- Empty Line after the image -->
       </div>
     </div>
 
@@ -192,18 +199,18 @@
           On the original test photos, the five-model ensemble at its validation-selected
           threshold reached 99.0% accuracy and 97.9% Defect recall. On the internally generated
           belt test (100 frames, 708 tomatoes), the joint fine-tuned pipeline reached 98.8%
-          Defect recall with 26 false alarms. On Sara's independent belt test, the jointly
+          Defect recall with 26 false alarms. On original test photos, the joint model reached
+          0.97 Defect recall. Inference took 29 ms per frame for the classifier-only path and
+          87 ms per frame for the full detect-crop-classify pipeline. On belt test B, the jointly
           fine-tuned classifier reached 91.8% Defect-group recall and produced 60 false alarms
           among 744 Fresh groups when evaluated on ground-truth boxes. The detector was trained
-          on individual-tomato boxes, while this test labels tomato groups, so its detector
+          on individual-tomato boxes, while belt test B labels tomato groups, so its detector
           metrics are not a like-for-like comparison.
         </p>
 
-        <br/> <!-- Empty Line before the image -->
-        <div class="img-container" align="center"> <!-- Block parent element -->
-          <img src="resources/images/belt-metrics.png" class="img-fluid text-center">
+        <div class="img-container" align="center">
+          <img src="resources/images/recall-comparison.png" class="img-fluid text-center" alt="Defect recall on original close-up photos, belt test A, and belt test B across project models">
         </div>
-        <br/> <!-- Empty Line after the image -->
       </div>
     </div>
 
@@ -218,9 +225,11 @@
 
         <ul>
           <li>Baseline: YOLO11n-cls, 224-pixel input, batch size 32, up to 30 epochs, patience 10, seed 42.</li>
+          <li>Baseline hardware: Windows laptop.</li>
           <li>Synthetic scaling: 0, 100, 500, and 1,000 scenes, evaluated across three seeds.</li>
+          <li>Joint classifier fine-tune: 3,337 images; training took 14.9 minutes.</li>
           <li>Milestone 3 detector: YOLO11n, 640-pixel input, up to 50 epochs, trained on a Mac with MPS.</li>
-          <li>The baseline hardware details were not recorded; results are from offline experiments, not a deployed system.</li>
+          <li>Results are from offline experiments, not a deployed system.</li>
         </ul>
       </div>
     </div>
@@ -246,10 +255,13 @@
         <h2 class="mt-5" id="References">References</h2>
 
         <p>
-          Dataset and model documentation, plus the project repository:
+          Literature, dataset, model documentation, and project sources:
         </p>
 
         <ol>
+          <li>Khatun, T. et al. (2023). <a href="https://doi.org/10.1016/j.dib.2023.109688">An extensive real-world in field tomato image dataset involving maturity classification and recognition of fresh and defect tomatoes</a>. <em>Data in Brief</em>.</li>
+          <li>Kabengele, H. K. et al. (2026). <a href="https://doi.org/10.1016/j.sciaf.2026.e03454">A cost-aware comparative study of deep learning models for industrial tomato quality grading</a>. <em>Scientific African</em>.</li>
+          <li>Sandler, M. et al. (2018). <a href="https://openaccess.thecvf.com/content_cvpr_2018/html/Sandler_MobileNetV2_Inverted_Residuals_CVPR_2018_paper.html">MobileNetV2: Inverted Residuals and Linear Bottlenecks</a>. CVPR.</li>
           <li><a href="https://www.kaggle.com/datasets/sujaykapadnis/tomato-maturity-detection-and-quality-grading">Tomato Maturity Detection and Quality Grading dataset</a></li>
           <li><a href="https://docs.ultralytics.com/models/yolo11/">Ultralytics YOLO11 documentation</a></li>
           <li><a href="https://github.com/saraabdelfatta/Tomato-defects-detection-using-its-image-by-YOLO">Project source code and reports</a></li>
