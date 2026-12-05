@@ -43,10 +43,29 @@ images must not be used in either folder. Any image size works; the detector res
 | 4 | `$PY pipeline.py --data <belt_test>` | Detect, crop (10 % padding), classify. Classifiers: `baseline`, `sara` (`runs/experiment_scaling/N100`), `ensemble_m2` (M2 threshold 0.451), `belt_ft`, `joint`; plus `ensemble` (out-of-fold threshold), which runs only when asked for by name. | `results/pipeline_detect_<name>.csv` |
 | 5 | `$PY evaluate_belt.py --data <belt_test>` | Runs step 4 with detector boxes and with ground-truth boxes, and evaluates every classifier on the original test photos. Scores detection, per-tomato classification and speed. | `results/belt_metrics.csv`, `results/original_test_metrics.csv`, `results/detector_metrics.json`, `plots/P1–P4` |
 | 6 | `$PY domain_gap_diagnostic.py` | Measures the baseline on the same 30 test Defect cut-outs, changing one thing at a time. | `results/domain_gap_diagnostic.json`, `plots/P5_domain_gap.png` |
+| B1 | `$PY adapt_sara_belt.py --src <sara>/belt_test --out belt_test_sara` | Adapter for Sara's belt format (`images/`, `labels_det/`, `labels_cls/`, `tomatoes.csv`). It links her images and copies `labels_cls/` to `labels/`, then checks her two label files and `tomatoes.csv` agree. Her files are not changed. | `belt_test_sara/` |
+| B2 | `$PY evaluate_belt.py --data belt_test_sara --suffix _sara_testset` | Steps 4–5 on test set B, without overwriting test set A's results or plots. | `results/belt_metrics_sara_testset.csv`, `results/detector_metrics_sara_testset.json` |
+| B3 | `$PY plot_ab.py` | Redraws P1 and P4 with both belt test sets side by side. | `plots/P1`, `plots/P4` |
 | control | `$PY train_control_baseline.py` | Retrains the plain M1 baseline on this Mac with the M1 settings (Milestone 2 question). | `runs/control_baseline_mac/`, a row in `results/metrics.csv` |
 
-Plot names (no person names): Baseline = M1 baseline; Synthetic scenes (100) = `runs/experiment_scaling/N100`;
-5-model ensemble = fold ensemble at the M2 threshold; Belt fine-tuned = step 3a; Joint fine-tuned = step 3b.
+Plot names (no person names): Baseline = M1 baseline; Synthetic 100 (earlier run) =
+`runs/experiment_scaling/N100`; Synthetic 100 (seed 0) = `runs/scaling/n100_seed0`; 5-model ensemble =
+fold ensemble at the M2 threshold; Belt fine-tuned = step 3a; Joint fine-tuned = step 3b.
+
+### Test set B: Sara's belt test
+
+Her `belt_test` is not in git; it lives in `../datasets/belt_test` on her machine. It was rebuilt here
+with her unmodified script and fixed seed, writing only into this folder:
+
+```bash
+mkdir -p milestone3_contribution2/datasets/sara
+ln -sfn "$PWD/contribution_2/datasets/tomato" milestone3_contribution2/datasets/sara/tomato
+TOMATO_DATASETS="$PWD/milestone3_contribution2/datasets/sara" contribution_2/.venv/bin/python 12_build_belt_testset.py
+```
+
+Run these from the project root. The rebuild gives 200 scenes and 915 tomatoes (171 Defect,
+744 Fresh). Her README reports 912; her cut-out step depends on the OpenCV version and platform,
+so a few crops differ. It is the same generator, with test-split crops only.
 
 ### When Sara delivers belt_train / belt_test
 
@@ -98,7 +117,8 @@ These commands overwrite the stand-in classifier runs, results and plots. Copy `
 | Classifier | Threshold | Original test: Acc | Original: Defect R | Original: Fresh R | Belt: Defect R | Belt: false alarms | Belt: Fresh R | ms/frame |
 |---|---|---|---|---|---|---|---|---|
 | Baseline | 0.5 | 0.967 | 0.958 | 0.971 | 0.016 | 0 | 1.000 | 34 |
-| Synthetic scenes (100) | 0.5 | 0.983 | 0.979 | 0.985 | 0.149 | 2 | 0.996 | 29 |
+| Synthetic 100 (earlier run) | 0.5 | 0.983 | 0.979 | 0.985 | 0.149 | 2 | 0.996 | 29 |
+| Synthetic 100 (seed 0) | 0.5 | 0.983 | 0.979 | 0.985 | 0.270 | 17 | 0.963 | 29 |
 | 5-model ensemble | 0.451 | **0.990** | 0.979 | 0.995 | 0.044 | 0 | 1.000 | 88 |
 | Belt fine-tuned | 0.393 | 0.870 | 0.708 | 0.946 | 0.984 | 24 | 0.952 | 29 |
 | **Joint fine-tuned** | 0.274 | 0.983 | 0.969 | 0.990 | **0.988** | 26 | 0.950 | 29 |
@@ -121,6 +141,41 @@ The belt columns are the full pipeline (detector + classifier) on 100 frames wit
   belt_test_standin it scores mAP50 0.995 and mAP50-95 0.988, and finds every tomato at IoU 0.5.
   Pipeline and perfect-box results are almost identical, so the classifier, not the detector,
   decides the belt result.
+
+### Belt test B (independent generator: Sara's belt_test)
+
+The table above is belt test A, made by our own generator. Test set B is Sara's: 200 frames
+and 915 tomatoes (171 Defect, 744 Fresh) from test-split crops. It differs from A in a way that
+matters: **each box holds a tomato group** (often 2–3 tomatoes) with a patch of the original
+pale tabletop still attached, while A has one tomato per box.
+
+| Classifier | Perfect boxes: Defect R | Perfect boxes: false alarms | Perfect boxes: Fresh R | Detector, centre match: Defect R | Detector, centre match: false alarms | Detector, IoU match: Defect R |
+|---|---|---|---|---|---|---|
+| Baseline | 0.152 | 0 | 1.000 | 0.012 | 0 | 0.012 |
+| Synthetic 100 (earlier run) | 0.409 | 3 | 0.996 | 0.117 | 4 | 0.088 |
+| Synthetic 100 (seed 0) | 0.515 | 33 | 0.956 | 0.222 | 72 | 0.170 |
+| 5-model ensemble | 0.228 | 0 | 1.000 | 0.029 | 0 | 0.023 |
+| Belt fine-tuned | 0.901 | 102 | 0.863 | 0.959 | 164 | 0.374 |
+| **Joint fine-tuned** | **0.918** | 60 | 0.919 | 0.959 | 276 | 0.415 |
+
+All rows, including precision, are in `results/belt_metrics_sara_testset.csv`.
+
+- **Perfect boxes are the fair classifier comparison on B.** The ranking matches test set A:
+  only the two belt-trained classifiers catch most defects, and the joint classifier is best,
+  catching 0.918 of Defect groups with 60 false alarms among 744 Fresh. The photo-trained
+  models catch 0.15–0.52 (more than on A, probably because the pale tabletop patches make B's
+  crops look more like the original photos).
+- **The detector was trained on single tomatoes (test set A style).** On B it boxes tomatoes
+  one by one (2,071 boxes for 915 labelled groups). That gives mAP50 0.35, mAP50-95 0.16 and
+  recall 0.66 at IoU 0.5 against her group boxes. It is a labelling mismatch, not missed
+  tomatoes. Under the standard IoU match, Defect groups look missed and correct Defect calls
+  inside them count as false alarms.
+- **Centre match** assigns each detection to the labelled group containing its centre. A Defect
+  group counts as caught if any detection inside it is called Defect. With it, detector + joint
+  catches 0.959 of Defect groups, but 276 Fresh groups get at least one Defect call. That
+  matches how a sorter would act (reject the group), but it is a looser metric than A's.
+- **Fix if B is the target.** Train the detector on Sara's group-style scenes
+  (`13_export_synthetic_train_scenes.py`) so its boxes match her labels.
 
 ### Why the photo-trained classifiers fail on the belt (P5)
 
@@ -158,10 +213,10 @@ Fresh side: Fresh recall 0.995 vs 0.966, with 1 false alarm instead of 7.
 
 | Plot | Message |
 |---|---|
-| `P1_belt_recall_false_alarms.png` | Belt Defect recall and false alarms per classifier, detector boxes vs perfect boxes |
+| `P1_belt_recall_false_alarms.png` | Belt Defect recall and false alarms per classifier on belt tests A and B: detector (IoU match), detector (centre match), perfect boxes |
 | `P2_example_frames.png` | 6 belt test frames with the joint classifier's boxes (green correct, red wrong) |
-| `P3_speed_vs_recall.png` | Speed vs belt Defect recall |
-| `P4_original_vs_belt_recall.png` | Defect recall on the original photos vs on the belt, per classifier |
+| `P3_speed_vs_recall.png` | Speed vs belt Defect recall (test A) |
+| `P4_original_vs_belt_recall.png` | Defect recall on the original photos vs belt tests A and B (perfect boxes), per classifier |
 | `P5_domain_gap.png` | How the baseline's Defect recall falls as the image moves from photo to belt |
 
 ## Caveats

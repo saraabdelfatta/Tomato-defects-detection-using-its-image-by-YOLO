@@ -13,6 +13,7 @@ Classifiers (threshold on the Defect probability):
     ensemble     5 fold models, mean Defect probability, out-of-fold threshold from Task 1
     ensemble_m2  same ensemble with the M2 validation threshold (0.451), for comparison
     sara         Sara's synthetic model runs/experiment_scaling/N100 (0.5), if present
+    syn100_s0    Sara's scaling-study model runs/scaling/n100_seed0 (0.5), if present
     belt_ft      M1 baseline fine-tuned on belt_train crops (finetune_belt_classifier.py), threshold from belt val crops
     joint        M1 baseline fine-tuned on belt crops + original photos (finetune_joint_classifier.py)
 
@@ -62,6 +63,7 @@ def build_classifiers(names, device):
         "ensemble": (C.FOLD_WEIGHTS, oof["threshold_oof"]),
         "ensemble_m2": (C.FOLD_WEIGHTS, oof["threshold_m2_val"]),
         "sara": ([M.SARA_N100], 0.5),
+        "syn100_s0": ([M.PROJECT_DIR / "runs" / "scaling" / "n100_seed0" / "weights" / "best.pt"], 0.5),
     }
     for name, js in (("belt_ft", "belt_classifier.json"), ("joint", "joint_classifier.json")):
         ft = M.RESULTS_DIR / js

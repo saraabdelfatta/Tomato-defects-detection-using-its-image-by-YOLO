@@ -51,10 +51,11 @@ plt.rcParams.update({
     "axes.titleweight": "bold", "axes.titlesize": 14, "legend.frameon": False, "legend.fontsize": 12,
 })
 # Slide names (no person names). Order = plot order.
-LABELS = {"baseline": "Baseline", "sara": "Synthetic\nscenes (100)", "ensemble_m2": "5-model\nensemble",
+LABELS = {"baseline": "Baseline", "sara": "Synthetic 100\n(earlier run)",
+          "syn100_s0": "Synthetic 100\n(seed 0)", "ensemble_m2": "5-model\nensemble",
           "belt_ft": "Belt\nfine-tuned", "joint": "Joint\nfine-tuned",
           "ensemble": "Ensemble\n(OOF threshold)"}
-DEFAULT = ["baseline", "sara", "ensemble_m2", "belt_ft", "joint"]
+DEFAULT = ["baseline", "sara", "syn100_s0", "ensemble_m2", "belt_ft", "joint"]
 
 
 def label(c, oneline=False):
@@ -124,12 +125,44 @@ def score(gt, preds_by_frame):
             "missed_defect_misclassified": n_def - caught - undetected_def}
 
 
+def score_center(gt, preds_by_frame):
+    """Group-aware variant for label sets where one GT box can hold several tomatoes
+    (Sara's belt_test): each detection belongs to the smallest GT box containing its centre.
+    A GT Defect box is caught if any of its detections is called Defect; a detection called
+    Defect is a false alarm if its centre is in no GT box or in a Fresh box."""
+    n_def = n_fresh = caught = fresh_ok = pred_def = fa = 0
+    for frame, g in gt.items():
+        pb = preds_by_frame.get(frame, [])
+        n_def += sum(c == 1 for c, _ in g)
+        n_fresh += sum(c == 0 for c, _ in g)
+        owner = []
+        for b, _, pred, _ in pb:
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            inside = [(gb[2] - gb[0]) * (gb[3] - gb[1]) for _, gb in g]
+            cand = [j for j, (_, gb) in enumerate(g) if gb[0] <= cx <= gb[2] and gb[1] <= cy <= gb[3]]
+            owner.append(min(cand, key=lambda j: inside[j]) if cand else None)
+            pred_def += pred
+            fa += pred == 1 and (owner[-1] is None or g[owner[-1]][0] == 0)
+        for j, (c, _) in enumerate(g):
+            preds_j = [pb[i][2] for i, o in enumerate(owner) if o == j]
+            if c == 1 and any(preds_j):
+                caught += 1
+            if c == 0 and preds_j and not any(preds_j):
+                fresh_ok += 1
+    return {"gt_defect": n_def, "gt_fresh": n_fresh,
+            "defect_recall": caught / n_def if n_def else 0.0,
+            "defect_precision": (pred_def - fa) / pred_def if pred_def else 0.0,
+            "false_alarms": fa, "fresh_recall": fresh_ok / n_fresh if n_fresh else 0.0,
+            "missed_defect_undetected": "", "missed_defect_misclassified": ""}
+
+
 def detector_metrics(data_dir, weights, pipe_preds, gt):
     from ultralytics import YOLO
     out = M.RUNS_DIR / f"eval_{Path(data_dir).name}"
     out.mkdir(parents=True, exist_ok=True)
     lst = out / "test.txt"
-    lst.write_text("\n".join(str(i.resolve()) for i, _ in M.frames(data_dir)) + "\n")
+    # absolute(), not resolve(): keep symlinked paths so Ultralytics finds the adapter's labels/ folder
+    lst.write_text("\n".join(str(i.absolute()) for i, _ in M.frames(data_dir)) + "\n")
     yaml = out / "data.yaml"
     yaml.write_text(f"train: {lst}\nval: {lst}\nnames:\n  0: Fresh\n  1: Defect\n")
     r = YOLO(str(weights)).val(data=str(yaml), single_cls=True, imgsz=640, batch=16, device=C.pick_device(),
@@ -184,11 +217,11 @@ def original_test(classifiers, rerun):
 
 # ------------------------------------------------------------ plots
 
-def bar_labels(ax, bars, fmt):
+def bar_labels(ax, bars, fmt, fontsize=11):
     for b in bars:
         v = b.get_height()
         ax.text(b.get_x() + b.get_width() / 2, v, fmt.format(v), ha="center", va="bottom",
-                fontsize=11, color=INK, fontweight="bold")
+                fontsize=fontsize, color=INK, fontweight="bold")
 
 
 def plot_p1(rows, clfs):
@@ -259,7 +292,7 @@ def plot_p2(data_dir, gt, preds, clf):
 def plot_p3(rows, clfs):
     rs = [r for r in rows if r["mode"] == "pipeline" and r["classifier"] in clfs]
     fig, ax = plt.subplots(figsize=(10, 6))
-    offsets = {"baseline": (10, 8), "sara": (10, 6), "ensemble_m2": (-12, 10), "belt_ft": (10, -18),
+    offsets = {"baseline": (10, 8), "sara": (10, 6), "ensemble_m2": (10, 8), "belt_ft": (10, -18),
                "joint": (10, 8)}
     for r in rs:
         ens = r["classifier"].startswith("ensemble")
@@ -273,10 +306,10 @@ def plot_p3(rows, clfs):
     ax.scatter([], [], s=90, color=ORANGE, label="5 classifier models")
     ax.set_xlabel("Time per frame on a MacBook Air M2 (ms), detector + classifier")
     ax.set_ylabel("Belt Defect recall")
-    ax.set_xlim(0, max(r["ms_total"] for r in rs) * 1.25)
+    ax.set_xlim(0, max(r["ms_total"] for r in rs) * 1.7)
     ax.set_ylim(-0.03, 1.08)
     ax.grid(axis="x", visible=True)
-    ax.set_title("P3. Speed vs Defect recall on the belt test set", loc="left", fontsize=16)
+    ax.set_title("P3. Speed vs Defect recall, belt test A (ours)", loc="left", fontsize=16)
     ax.legend(loc="center right")
     save(fig, "P3_speed_vs_recall.png")
 
@@ -313,6 +346,8 @@ def main():
     ap.add_argument("--classifiers", nargs="+", default=DEFAULT)
     ap.add_argument("--p2-classifier", default="joint")
     ap.add_argument("--rerun", action="store_true")
+    ap.add_argument("--suffix", default="", help="e.g. _sara_testset: writes belt_metrics<suffix>.csv, "
+                    "detector_metrics<suffix>.json and skips the plots (see plot_ab.py)")
     args = ap.parse_args()
     name = Path(args.data).name
     paths = {}
@@ -326,7 +361,7 @@ def main():
     pipe, timing = load_preds(paths["detect"])
     gtc, _ = load_preds(paths["gt"])
     det = detector_metrics(args.data, args.detector, pipe, gt)
-    (M.RESULTS_DIR / "detector_metrics.json").write_text(json.dumps(det, indent=2))
+    (M.RESULTS_DIR / f"detector_metrics{args.suffix}.json").write_text(json.dumps(det, indent=2))
     with open(paths["detect"]) as f:
         thresholds = {r["classifier"]: float(r["threshold"]) for r in csv.DictReader(f)}
 
@@ -336,20 +371,21 @@ def main():
         frames_t = list(timing[clf].values())[3:] or list(timing[clf].values())
         det_ms = float(np.mean([t[0] for t in frames_t]))
         cls_ms = float(np.mean([t[1] for t in frames_t]))
-        for mode, src in (("pipeline", pipe), ("gt_crops", gtc)):
+        for mode, src, fn in (("pipeline", pipe, score), ("pipeline_center", pipe, score_center),
+                              ("gt_crops", gtc, score)):
             rows.append(dict(classifier=clf, name=label(clf, True), mode=mode, threshold=thresholds[clf],
-                             **score(gt, src[clf]),
-                             ms_detector=det_ms if mode == "pipeline" else 0.0,
-                             ms_classifier=cls_ms if mode == "pipeline" else 0.0,
-                             ms_total=det_ms + cls_ms if mode == "pipeline" else 0.0,
+                             **fn(gt, src[clf]),
+                             ms_detector=det_ms if mode != "gt_crops" else 0.0,
+                             ms_classifier=cls_ms if mode != "gt_crops" else 0.0,
+                             ms_total=det_ms + cls_ms if mode != "gt_crops" else 0.0,
                              det_map50=det["map50"], det_map50_95=det["map50_95"],
                              det_recall_iou50=det["recall_iou50_conf025"], data=name))
-    with (M.RESULTS_DIR / "belt_metrics.csv").open("w", newline="") as f:
+    with (M.RESULTS_DIR / f"belt_metrics{args.suffix}.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         for r in rows:
             w.writerow({k: (f"{v:.4f}" if isinstance(v, float) else v) for k, v in r.items()})
-    print("  saved results/belt_metrics.csv")
+    print(f"  saved results/belt_metrics{args.suffix}.csv")
     orig = original_test(clfs, args.rerun)
 
     print(f"  detector: mAP50={det['map50']:.3f} mAP50-95={det['map50_95']:.3f} "
@@ -360,6 +396,8 @@ def main():
     for c, r in orig.items():
         print(f"  original test {c:12s} t={r['threshold']:.3f} acc={r['accuracy']:.3f} DefR={r['defect_recall']:.3f} "
               f"FreshR={r['fresh_recall']:.3f} fp={r['fp']} fn={r['fn']}")
+    if args.suffix:
+        return
     plot_p1(rows, clfs)
     p2 = args.p2_classifier if args.p2_classifier in pipe else max(
         (r for r in rows if r["mode"] == "pipeline"), key=lambda r: r["defect_recall"])["classifier"]

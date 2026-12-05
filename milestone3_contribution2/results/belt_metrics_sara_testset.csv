@@ -1,0 +1,19 @@
+classifier,name,mode,threshold,gt_defect,gt_fresh,defect_recall,defect_precision,false_alarms,fresh_recall,missed_defect_undetected,missed_defect_misclassified,ms_detector,ms_classifier,ms_total,det_map50,det_map50_95,det_recall_iou50,data
+baseline,Baseline,pipeline,0.5000,171,744,0.0117,0.6667,1,0.7083,95,74,18.4336,27.2866,45.7203,0.3505,0.1574,0.6590,belt_test_sara
+baseline,Baseline,pipeline_center,0.5000,171,744,0.0117,1.0000,0,1.0000,,,18.4336,27.2866,45.7203,0.3505,0.1574,0.6590,belt_test_sara
+baseline,Baseline,gt_crops,0.5000,171,744,0.1520,1.0000,0,1.0000,0,145,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
+sara,Synthetic (100) earlier run,pipeline,0.5000,171,744,0.0877,0.5769,11,0.7083,95,61,18.4336,19.8700,38.3036,0.3505,0.1574,0.6590,belt_test_sara
+sara,Synthetic (100) earlier run,pipeline_center,0.5000,171,744,0.1170,0.8462,4,0.9946,,,18.4336,19.8700,38.3036,0.3505,0.1574,0.6590,belt_test_sara
+sara,Synthetic (100) earlier run,gt_crops,0.5000,171,744,0.4094,0.9589,3,0.9960,0,101,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
+syn100_s0,Synthetic (100) seed 0,pipeline,0.5000,171,744,0.1696,0.2458,89,0.6761,95,47,18.4336,19.5138,37.9474,0.3505,0.1574,0.6590,belt_test_sara
+syn100_s0,Synthetic (100) seed 0,pipeline_center,0.5000,171,744,0.2222,0.3898,72,0.9207,,,18.4336,19.5138,37.9474,0.3505,0.1574,0.6590,belt_test_sara
+syn100_s0,Synthetic (100) seed 0,gt_crops,0.5000,171,744,0.5146,0.7273,33,0.9556,0,83,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
+ensemble_m2,5-model ensemble,pipeline,0.4508,171,744,0.0234,0.6667,2,0.7083,95,72,18.4336,97.7097,116.1434,0.3505,0.1574,0.6590,belt_test_sara
+ensemble_m2,5-model ensemble,pipeline_center,0.4508,171,744,0.0292,1.0000,0,1.0000,,,18.4336,97.7097,116.1434,0.3505,0.1574,0.6590,belt_test_sara
+ensemble_m2,5-model ensemble,gt_crops,0.4508,171,744,0.2281,1.0000,0,1.0000,0,132,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
+belt_ft,Belt fine-tuned,pipeline,0.3930,171,744,0.3743,0.1231,456,0.6546,95,12,18.4336,19.4818,37.9154,0.3505,0.1574,0.6590,belt_test_sara
+belt_ft,Belt fine-tuned,pipeline_center,0.3930,171,744,0.9591,0.6846,164,0.8401,,,18.4336,19.4818,37.9154,0.3505,0.1574,0.6590,belt_test_sara
+belt_ft,Belt fine-tuned,gt_crops,0.3930,171,744,0.9006,0.6016,102,0.8629,0,17,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
+joint,Joint fine-tuned,pipeline,0.2743,171,744,0.4152,0.1074,590,0.6425,95,5,18.4336,19.5257,37.9593,0.3505,0.1574,0.6590,belt_test_sara
+joint,Joint fine-tuned,pipeline_center,0.2743,171,744,0.9591,0.5825,276,0.7487,,,18.4336,19.5257,37.9593,0.3505,0.1574,0.6590,belt_test_sara
+joint,Joint fine-tuned,gt_crops,0.2743,171,744,0.9181,0.7235,60,0.9194,0,14,0.0000,0.0000,0.0000,0.3505,0.1574,0.6590,belt_test_sara
