@@ -1,0 +1,10 @@
+{
+  "scenes_added": 100,
+  "weights": "/Users/abdelrahmanbaioumi/AML Project/Tomato-defects-detection-using-its-image-by-YOLO/milestone2_contribution1/runs/scenes_100/weights/best.pt",
+  "rule": "max val Defect recall at 0.5; ties: val Fresh recall, val accuracy",
+  "val": {
+    "accuracy": 0.9966329966329966,
+    "defect_recall": 0.9894736842105263,
+    "fresh_recall": 1.0
+  }
+}

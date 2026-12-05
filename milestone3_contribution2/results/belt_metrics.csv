@@ -1,0 +1,11 @@
+classifier,name,mode,threshold,gt_defect,gt_fresh,defect_recall,defect_precision,false_alarms,fresh_recall,missed_defect_undetected,missed_defect_misclassified,ms_detector,ms_classifier,ms_total,det_map50,det_map50_95,det_recall_iou50,data
+baseline,Baseline,pipeline,0.5000,248,460,0.0161,1.0000,0,1.0000,0,244,14.3532,19.7321,34.0853,0.9950,0.9884,1.0000,belt_test_standin
+baseline,Baseline,gt_crops,0.5000,248,460,0.0161,1.0000,0,1.0000,0,244,0.0000,0.0000,0.0000,0.9950,0.9884,1.0000,belt_test_standin
+sara,Synthetic scenes (100),pipeline,0.5000,248,460,0.1492,0.9487,2,0.9957,0,211,14.3532,14.9393,29.2925,0.9950,0.9884,1.0000,belt_test_standin
+sara,Synthetic scenes (100),gt_crops,0.5000,248,460,0.1532,0.9744,1,0.9978,0,210,0.0000,0.0000,0.0000,0.9950,0.9884,1.0000,belt_test_standin
+ensemble_m2,5-model ensemble,pipeline,0.4508,248,460,0.0444,1.0000,0,1.0000,0,237,14.3532,73.1053,87.4585,0.9950,0.9884,1.0000,belt_test_standin
+ensemble_m2,5-model ensemble,gt_crops,0.4508,248,460,0.0524,1.0000,0,1.0000,0,235,0.0000,0.0000,0.0000,0.9950,0.9884,1.0000,belt_test_standin
+belt_ft,Belt fine-tuned,pipeline,0.3930,248,460,0.9839,0.9104,24,0.9522,0,4,14.3532,14.6536,29.0068,0.9950,0.9884,1.0000,belt_test_standin
+belt_ft,Belt fine-tuned,gt_crops,0.3930,248,460,0.9879,0.9041,26,0.9435,0,3,0.0000,0.0000,0.0000,0.9950,0.9884,1.0000,belt_test_standin
+joint,Joint fine-tuned,pipeline,0.2743,248,460,0.9879,0.9041,26,0.9500,0,3,14.3532,14.6161,28.9693,0.9950,0.9884,1.0000,belt_test_standin
+joint,Joint fine-tuned,gt_crops,0.2743,248,460,0.9879,0.9176,22,0.9522,0,3,0.0000,0.0000,0.0000,0.9950,0.9884,1.0000,belt_test_standin

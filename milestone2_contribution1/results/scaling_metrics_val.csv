@@ -1,0 +1,7 @@
+step,model,role,threshold,accuracy,defect_precision,defect_recall,defect_f1,fresh_precision,fresh_recall,fresh_f1,roc_auc,tp,fn,fp,tn
+0,Baseline M1 (0 scenes),scaling,0.5,0.9899,1.0000,0.9684,0.9840,0.9854,1.0000,0.9926,0.9984,92,3,0,202
+20,M1 pilot (20 v1 scenes),pilot,0.5,0.9764,1.0000,0.9263,0.9617,0.9665,1.0000,0.9830,0.9940,88,7,0,202
+100,Real train + 100 v2 scenes,scaling,0.5,0.9966,1.0000,0.9895,0.9947,0.9951,1.0000,0.9975,0.9961,94,1,0,202
+250,Real train + 250 v2 scenes,scaling,0.5,0.9966,1.0000,0.9895,0.9947,0.9951,1.0000,0.9975,0.9995,94,1,0,202
+500,Real train + 500 v2 scenes,scaling,0.5,0.9933,1.0000,0.9789,0.9894,0.9902,1.0000,0.9951,0.9992,93,2,0,202
+1000,Real train + 1000 v2 scenes,scaling,0.5,0.9933,0.9895,0.9895,0.9895,0.9950,0.9950,0.9950,0.9986,94,1,1,201

@@ -1,0 +1,52 @@
+{
+  "weights": "/Users/abdelrahmanbaioumi/AML Project/Tomato-defects-detection-using-its-image-by-YOLO/milestone3_contribution2/runs/joint_classifier/weights/best.pt",
+  "threshold": 0.27431071249522787,
+  "device": "mps",
+  "seconds": 894.8749148845673,
+  "belt_data": "/Users/abdelrahmanbaioumi/AML Project/Tomato-defects-detection-using-its-image-by-YOLO/milestone3_contribution2/belt_train_standin",
+  "val_combined": {
+    "threshold": 0.27431071249522787,
+    "accuracy": 0.9818780889621087,
+    "defect_precision": 0.9603960396039604,
+    "defect_recall": 0.9847715736040609,
+    "defect_f1": 0.9724310776942354,
+    "fresh_precision": 0.9925925925925926,
+    "fresh_recall": 0.9804878048780488,
+    "fresh_f1": 0.9865030674846627,
+    "roc_auc": 0.9978333539680575,
+    "tp": 194,
+    "fn": 3,
+    "fp": 8,
+    "tn": 402
+  },
+  "val_belt": {
+    "threshold": 0.27431071249522787,
+    "accuracy": 0.9741935483870968,
+    "defect_precision": 0.9433962264150944,
+    "defect_recall": 0.9803921568627451,
+    "defect_f1": 0.9615384615384616,
+    "fresh_precision": 0.9901960784313726,
+    "fresh_recall": 0.9711538461538461,
+    "fresh_f1": 0.9805825242718447,
+    "roc_auc": 0.9957107843137255,
+    "tp": 100,
+    "fn": 2,
+    "fp": 6,
+    "tn": 202
+  },
+  "val_original": {
+    "threshold": 0.27431071249522787,
+    "accuracy": 0.98989898989899,
+    "defect_precision": 0.9791666666666666,
+    "defect_recall": 0.9894736842105263,
+    "defect_f1": 0.9842931937172775,
+    "fresh_precision": 0.9950248756218906,
+    "fresh_recall": 0.9900990099009901,
+    "fresh_f1": 0.9925558312655087,
+    "roc_auc": 0.9993225638353309,
+    "tp": 94,
+    "fn": 1,
+    "fp": 2,
+    "tn": 200
+  }
+}

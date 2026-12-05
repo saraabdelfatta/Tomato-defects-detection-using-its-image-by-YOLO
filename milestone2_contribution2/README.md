@@ -85,7 +85,16 @@ are visible. Each bar is labelled with its value.
 | 4 Weighted CE + val threshold | 0.489 | 0.980 | 0.969 | 0.969 | 0.969 | 0.985 | 0.985 | 0.985 | 0.999 |
 | 5 Ensemble + val threshold | 0.451 | **0.990** | 0.990 | **0.979** | 0.984 | 0.990 | 0.995 | 0.993 | 0.998 |
 
-Step 6 was skipped because no synthetic model path was given. Total compute was about 22 min:
+| 6a + C1 (synthetic v2, 100 scenes) | 0.5 | 0.990 | 0.990 | 0.979 | 0.984 | 0.990 | 0.995 | 0.993 | 0.998 |
+| 6 + C1 + C2 (val threshold) | 0.570 | 0.990 | 0.990 | 0.979 | 0.984 | 0.990 | 0.995 | 0.993 | 0.998 |
+
+Step 6 uses the C1 model from `../milestone2_contribution1` (see its README). The best C2 setup
+is the ensemble, which can't be applied to a single model, so only its threshold rule is
+applied. On test, that threshold changes no predictions.
+
+`plot_f_prediction_grid.py` draws `plots/F_prediction_grid.png` from the cached ensemble
+predictions. The top row shows 4 correct predictions. The bottom row shows the 3 test errors
+plus the least-confident correct prediction. Total compute was about 22 min:
 two training runs of 10.6 and 10.2 min on MPS, plus about 1.5 min of inference. The full
 table, including the supplementary rows, is in `results/metrics.csv`.
 

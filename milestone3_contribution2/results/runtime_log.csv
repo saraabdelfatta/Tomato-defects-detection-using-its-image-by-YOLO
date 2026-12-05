@@ -1,0 +1,6 @@
+step,seconds,minutes,note,logged_at
+make_standin_belt,16.6,0.28,,2026-12-04 21:26:17
+train_detector,1072.1,17.87,device=mps,2026-12-04 21:55:44
+train_control_baseline_mac,370.1,6.17,device=mps,2026-12-04 22:01:57
+train_belt_classifier,396.7,6.61,device=mps,2026-12-05 03:32:12
+train_joint_classifier,894.9,14.91,device=mps,2026-12-05 04:09:32

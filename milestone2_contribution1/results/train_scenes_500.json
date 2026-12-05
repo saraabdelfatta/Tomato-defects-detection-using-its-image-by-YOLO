@@ -1,0 +1,8 @@
+{
+  "scenes_added": 500,
+  "device": "mps",
+  "seconds": 740.816290140152,
+  "epochs_run": 30,
+  "best_epoch": 21,
+  "best_val_top1": 0.99663
+}

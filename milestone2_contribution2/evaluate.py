@@ -61,8 +61,11 @@ def build_rows(split):
          "ensemble", s5["threshold"], "main"),
     ]
     if s6.get("status") == "done":
-        spec.append(("6", "Synthetic\n+ best C2", "Synthetic model + best C2 setup",
-                     "synthetic", s6["threshold"], "main"))
+        spec += [
+            ("6a", "+ C1\n(synthetic v2)", "C1 synthetic-scene model at 0.5", "synthetic", 0.5, "main"),
+            ("6", "+ C1 + C2", "C1 synthetic-scene model + best C2 setup (val threshold)",
+             "synthetic", s6["threshold"], "main"),
+        ]
     spec += [
         ("1b", "Baseline\n+ threshold", "Baseline + val threshold (supplementary)", "baseline",
          s4["baseline_supplementary"]["threshold"], "supplementary"),
@@ -117,12 +120,12 @@ def grouped_bars(ax, labels, a, b, a_name, b_name, ymin):
 
 def plot_a(rows):
     rs = [r for r in rows if r["role"] in ("reference", "main")]
-    fig, ax = plt.subplots(figsize=(10, 4.6))
+    fig, ax = plt.subplots(figsize=(10 if len(rs) <= 6 else 12.5, 4.6))
     grouped_bars(ax, [r["label"] for r in rs], [r["accuracy"] for r in rs],
                  [r["defect_recall"] for r in rs], "Accuracy", "Defect recall", 0.85)
     ax.axhline(0.91, ls="--", lw=1.2, color=INK2, label="MobileNetV2 Defect recall (0.91)")
     ax.set_ylabel("Score on test set (n = 300; y-axis starts at 0.85)")
-    ax.set_title("A. Accuracy and Defect recall on test: MobileNetV2 vs baseline vs Contribution 2 steps",
+    ax.set_title("A. Accuracy and Defect recall on test: MobileNetV2 vs baseline vs C2 steps and C1",
                  loc="left", pad=28)
     ax.legend(loc="lower left", ncol=3, bbox_to_anchor=(0, 1.0), borderaxespad=0.2, fontsize=9)
     save(fig, "A_accuracy_defect_recall.png")
