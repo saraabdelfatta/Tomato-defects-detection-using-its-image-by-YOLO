@@ -7,9 +7,9 @@ This project explores automatic image classification of tomatoes into two classe
 - **Fresh**
 - **Defect** (the original `Rotten` class was mapped to `Defect` during preparation)
 
-The baseline uses a pretrained **Ultralytics YOLO11n-cls** image-classification model and fine-tunes it on the prepared tomato dataset. Two small synthetic-data pilots were then tested: one using generated belt-like backgrounds and a separate one compositing multiple class-matched tomato crops onto the supplied industrial conveyor photo.
+The initial baseline uses a pretrained **Ultralytics YOLO11n-cls** image-classification model fine-tuned on the prepared tomato dataset. Later milestone work adds synthetic-data scaling, defect-recall thresholding, and a YOLO11n detection → crop → classification pipeline evaluated on generated belt scenes and Sara's belt-style test set.
 
-**Important:** this is currently an image-classification prototype. It does not yet detect individual tomatoes in a live conveyor-belt scene, draw bounding boxes, or perform reliable instance segmentation. Object detection and improved cropping/segmentation remain future work.
+**Important:** this remains an offline research prototype, not a deployed live conveyor sorter. The detector was trained on single-tomato boxes, while Sara's test scenes label tomato groups; the resulting box/label mismatch substantially affects standard detection metrics. See the Milestone 3 section and its README for evaluation details and limitations.
 
 ## Sara's belt-test and synthetic-scaling contribution
 
@@ -52,6 +52,28 @@ The completed 12-run scaling study was evaluated on 912 ground-truth belt crops.
 
 These results are from one belt-test set and three seeds. Run 500 achieved the highest mean belt Defect recall, while 1,000 was slightly lower with less variation. Therefore, 500 scenes is the leading candidate on this completed study, but the result should be reported with its seed spread rather than as a single guaranteed winner.
 
+## Milestones 2 and 3: partner contributions and integrated belt pipeline
+
+The partner's `contribution-2` branch is now included locally. It adds the Milestone 2 synthetic-scaling and defect-recall work, plus a Milestone 3 detector/classifier pipeline. Detailed scripts, commands, results, and caveats are documented in the contribution-specific READMEs:
+
+- [Milestone 2 Contribution 1](milestone2_contribution1/README.md): v2 synthetic-scene generation and classifier scaling at 0, 100, 250, 500, and 1,000 scenes.
+- [Milestone 2 Contribution 2](milestone2_contribution2/README.md): weighted/focal losses, validation and out-of-fold ensemble thresholds, and C1/C2 evaluation.
+- [Milestone 3 Contribution 2](milestone3_contribution2/README.md): YOLO11n detection, tomato crop classification, stand-in and Sara belt-test evaluation, thresholding, domain-gap diagnostics, and plots.
+
+### Milestone 2 headline results
+
+On the original 300-image test split, the C1 model trained with 100 v2 synthetic scenes achieved 99.0% accuracy and 97.9% Defect recall. The five-fold C2 ensemble with a validation-selected threshold also achieved 99.0% accuracy and 97.9% Defect recall. These are one fixed test split and one training seed per configuration; consult the M2 READMEs for all rows, confusion counts, and selection details.
+
+### Milestone 3 belt pipeline results
+
+The implemented workflow detects tomatoes, crops each detection with padding, and passes crops to interchangeable classifiers. On the stand-in belt test (100 frames, 708 tomatoes), the joint fine-tuned classifier achieved 98.8% Defect recall with 26 false alarms in the detector pipeline; detector mAP50 was 0.995. These stand-in frames share the training generator and may overstate generalization.
+
+On Sara's independent belt test B (200 scenes, 915 labelled tomato groups in the partner's rebuilt copy), the detector was trained on single tomatoes but evaluated against group boxes. Under strict IoU matching, detector mAP50 was 0.351, mAP50-95 was 0.157, and recall was 0.659. With ground-truth boxes, the joint classifier achieved 91.8% Defect-group recall and 60 false alarms among 744 Fresh groups. The group-vs-single-tomato box mismatch means these numbers should not be interpreted as a like-for-like detector comparison. Centre matching gave 95.9% group recall but also 276 Fresh groups with a Defect call. Training a detector with group-style boxes is needed for a fair end-to-end test.
+
+The M3 out-of-fold threshold was 0.0453. On the original test set it achieved 99.0% Defect recall but reduced Fresh recall to 91.2% (18 false alarms); the M2 validation threshold (0.4508) remains the preferred operating point in the M3 plots. The threshold is based on single-member out-of-fold scores and applied to the five-model mean, so treat it as an experiment, not a final deployment threshold.
+
+The repository includes source code, result tables, plots, training curves, and selected best model weights. Generated training datasets and raw image assets may remain outside Git; follow each contribution README for dataset setup and paths.
+
 ## 2. Results from the earlier synthetic-data pilot
 
 Both models were evaluated on the same original test split of 300 images.
@@ -88,9 +110,9 @@ On this test set, the conveyor-photo model made four more correct predictions ov
 
 Detailed test outputs are under `runs/comparison_test_conveyor/`; per-image disagreements and confidence values are under `runs/prediction_analysis_conveyor/`.
 
-### Synthetic-data scaling and configuration comparison
+### Earlier one-seed synthetic-data scaling and configuration comparison (historical)
 
-The scaling experiment trained models with 100, 250, 500, and 1,000 additional synthetic scenes. The amount of synthetic data was selected using validation results only: N=100, 250, and 1,000 tied for the highest Defect recall (97.89%), and N=100 had the highest Fresh recall among those candidates (100%). The test set was then used for the final comparison below.
+This is an earlier one-seed experiment, retained for historical context. Its metrics and model runs are separate from the later Milestone 2 retraining and three-seed belt-test study documented below.
 
 | Test configuration | Models | Accuracy | Defect recall | Fresh recall | Missed Defects | False alarms |
 |---|---:|---:|---:|---:|---:|---:|
@@ -127,6 +149,9 @@ project/
 ├── 19_plot_A_B_updated.py
 ├── 20_plot_training_curves.py
 ├── tomato_utils.py
+├── milestone2_contribution1/       # synthetic scaling (v2)
+├── milestone2_contribution2/       # defect-recall losses and thresholding
+├── milestone3_contribution2/       # detector → crop → classifier pipeline
 ├── assets/
 │   └── industrial_conveyor.png
 ├── README.md
@@ -252,10 +277,10 @@ The current slide deck is `../Presentation2.pptx` (relative to this repository).
 |---|---|---|
 | 2 — Problem | A visual example of Fresh and Defect tomatoes, alongside the proposed sorting workflow. Make clear the live conveyor-belt system is the goal, not the current implementation. | `Original Dataset/Fresh/` and `Original Dataset/Rotten/` |
 | 4 — Dataset | Dataset source, split sizes, class imbalance, and (optionally) example images. The prepared split has 1,986 images: train 1,389, validation 297, test 300. | `../datasets/tomato/`; examples in `Original Dataset/` |
-| 5 — Proposed work | State what is implemented versus planned: baseline, an initial synthetic pilot, and a conveyor-photo pilot are implemented; a real belt-style test and calibrated reject/review option are not evidenced yet. | `05_create_synthetic_scenes.py`–`08_compare_test_results.py`; `../datasets/synthetic_conveyor_scenes_pilot/train/` |
+| 5 — Proposed work | For the original M1 deck, describe the baseline and initial synthetic pilots. Later milestones also implement a synthetic scaling study, calibration work, and an offline detect-crop-classify pipeline; distinguish these from a deployed conveyor sorter. | `05_create_synthetic_scenes.py`–`08_compare_test_results.py`; `milestone2_contribution1/`; `milestone2_contribution2/`; `milestone3_contribution2/` |
 | 6 — Baseline progress | Report that YOLO11n-cls was fine-tuned and evaluated offline. Settings: 224-pixel input, batch 32, maximum 30 epochs, patience 10, seed 42. Hardware is not recorded in the run configuration. | `runs/classify/runs/baseline/args.yaml`, `results.csv`, and `results.png` |
 | 7 — Initial results | On the original 300-image test set: accuracy 96.67%, Defect recall 95.83%, Fresh recall 97.06%. Add the test confusion matrix and ROC curve. | `runs/slide7_baseline/confusion_matrix_test.png`, `runs/slide7_baseline/roc_curve_test.png`, and `runs/slide7_baseline/test_predictions.csv` |
-| 8 — Proposed-solution progress | Show the conveyor-photo scenes and measured test results: 98.00% accuracy and 96.88% Defect recall versus the baseline's 96.67% and 95.83%. Clearly state that no real belt-style test set or calibrated reject-option results are available yet. | `../datasets/synthetic_conveyor_scenes_pilot/train/Fresh/`, `../datasets/synthetic_conveyor_scenes_pilot/train/Defect/`, and `runs/comparison_test_conveyor/` |
+| 8 — Proposed-solution progress | The M1 slide can retain the conveyor-photo pilot numbers. If presenting later work, include the M3 pipeline and Sara belt-test results, clearly noting the box-format mismatch and that this is offline evaluation, not a live system. | `../datasets/synthetic_conveyor_scenes_pilot/train/`; `milestone3_contribution2/results/`; `milestone3_contribution2/plots/` |
 | 9 — Findings | Compare the conveyor model with the baseline using its measured metrics; do not assume the previous pilot's result carries over. | `runs/prediction_analysis_conveyor/changed_predictions_contact_sheet.jpg`, `changed_predictions.csv`, and `prediction_confidence.csv` |
 | 10 — Next steps | Add actual dates and owners for remaining experiments and final deliverables. These must be agreed by the team; do not invent them. | Team schedule (not recorded in the current run files) |
 | 11 — Team contributions | List each member's actual technical work only. Do not count slide design; the code/history alone cannot establish who personally completed each task. | Confirm responsibilities with each team member |
@@ -376,9 +401,10 @@ The conveyor scene-generation step uses a saturation mask, not a trained tomato 
 
 ## 10. Limitations and next steps
 
-- The current model classifies an image; it does not locate and classify each tomato separately in a crowded scene.
+- The detect-crop-classify workflow is an offline prototype, not a live or deployed conveyor sorter.
+- The detector's single-tomato boxes do not match Sara's group-style test labels; retrain with group boxes before drawing detector conclusions from test set B.
 - Synthetic scene generation is a small pilot, and crop boundaries are imperfect.
-- The accuracy difference is only one test image and should not be treated as proof of improvement.
+- Small fixed test sets and few seeds limit certainty; report seed spread and avoid treating small differences as proof of improvement.
 - The experimental model has lower Defect recall than the baseline, which is important for a sorting use case.
 - Confidence scores are not guarantees of correctness and do not prove the cause of an error.
 - Test images should not be used to tune a threshold repeatedly; keep them as a final evaluation set.
@@ -390,7 +416,7 @@ Recommended future work:
 3. Generate more varied, realistic synthetic scenes while keeping labels unambiguous.
 4. Compare several training seeds and report mean and variability.
 5. Consider precision-recall curves and threshold selection on validation data, especially if missing a Defect tomato is costly.
-6. If the eventual application needs individual tomato localization on a conveyor, build and evaluate an object-detection or instance-segmentation pipeline separately.
+6. Train and evaluate the detector with labels that match the target scene (individual tomatoes or tomato groups), then validate on real conveyor imagery.
 
 ## 11. References
 
